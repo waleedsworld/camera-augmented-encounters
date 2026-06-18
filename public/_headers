@@ -1,0 +1,18 @@
+# Hashed, content-addressed build assets never change — cache them forever.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# HTML must always be revalidated so new deploys are picked up immediately.
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Static, occasionally-updated assets: cache for a day.
+/og-image.png
+  Cache-Control: public, max-age=86400
+/favicon.ico
+  Cache-Control: public, max-age=86400
+/models/*
+  Cache-Control: public, max-age=604800
