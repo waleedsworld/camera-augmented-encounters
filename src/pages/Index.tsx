@@ -9,6 +9,8 @@ import { Camera as CameraIcon, Bug } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { DEFAULT_MODEL } from "@/lib/models";
+import { captureArPhoto } from "@/lib/capture";
+import { useFullscreen } from "@/hooks/use-fullscreen";
 
 const Index = () => {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
@@ -20,6 +22,8 @@ const Index = () => {
   const [showTrajectory, setShowTrajectory] = useState(false);
   const [placedModels, setPlacedModels] = useState<PlacedModelData[]>([]);
   const [debugInfo, setDebugInfo] = useState<string[]>([]);
+  const [isCapturing, setIsCapturing] = useState(false);
+  const fullscreen = useFullscreen();
 
   const addDebugInfo = (message: string) => {
     console.log(message);
@@ -66,6 +70,23 @@ const Index = () => {
       addDebugInfo(`Camera permission error: ${error}`);
       setHasPermission(false);
       toast.error("Camera access denied. Please enable camera permissions.");
+    }
+  };
+
+  const handleCapture = async () => {
+    if (isCapturing) return;
+    setIsCapturing(true);
+    addDebugInfo("Capturing AR photo...");
+    try {
+      const fileName = await captureArPhoto();
+      addDebugInfo(`Saved snapshot: ${fileName}`);
+      toast.success("Photo saved to your downloads.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Capture failed.";
+      addDebugInfo(`Capture error: ${message}`);
+      toast.error(message);
+    } finally {
+      setIsCapturing(false);
     }
   };
 
@@ -132,6 +153,11 @@ const Index = () => {
         <CameraControls
           isFrontCamera={isFrontCamera}
           onFlipCamera={() => setIsFrontCamera(!isFrontCamera)}
+          onCapture={handleCapture}
+          isCapturing={isCapturing}
+          isFullscreen={fullscreen.isFullscreen}
+          isFullscreenSupported={fullscreen.isSupported}
+          onToggleFullscreen={fullscreen.toggle}
         />
       </div>
       
