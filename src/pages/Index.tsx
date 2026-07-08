@@ -5,7 +5,7 @@ import { ARScene } from "@/components/ARScene";
 import { CameraControls } from "@/components/CameraControls";
 import { ModelPlacement, PlacedModelData } from "@/components/ModelPlacement";
 import { Button } from "@/components/ui/button";
-import { Camera as CameraIcon, Bug } from "lucide-react";
+import { Camera as CameraIcon, Bug, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { DEFAULT_MODEL } from "@/lib/models";
@@ -20,6 +20,7 @@ const Index = () => {
   const [showTrajectory, setShowTrajectory] = useState(false);
   const [placedModels, setPlacedModels] = useState<PlacedModelData[]>([]);
   const [debugInfo, setDebugInfo] = useState<string[]>([]);
+  const [isRequesting, setIsRequesting] = useState(false);
 
   const addDebugInfo = (message: string) => {
     console.log(message);
@@ -54,6 +55,7 @@ const Index = () => {
   }, []);
 
   const requestPermission = async () => {
+    setIsRequesting(true);
     try {
       addDebugInfo('Requesting camera permission...');
       const stream = await navigator.mediaDevices.getUserMedia({ video: true });
@@ -66,6 +68,8 @@ const Index = () => {
       addDebugInfo(`Camera permission error: ${error}`);
       setHasPermission(false);
       toast.error("Camera access denied. Please enable camera permissions.");
+    } finally {
+      setIsRequesting(false);
     }
   };
 
@@ -96,24 +100,45 @@ const Index = () => {
   };
 
   if (hasPermission === null || hasPermission === false) {
+    const wasDenied = hasPermission === false;
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center space-y-6 bg-black p-4 text-center">
-        <div className="rounded-full bg-white/10 p-4">
+      <main className="flex min-h-screen flex-col items-center justify-center space-y-6 bg-black p-4 text-center">
+        <div className="rounded-full bg-white/10 p-4" aria-hidden="true">
           <CameraIcon className="h-8 w-8 text-white" />
         </div>
-        <h2 className="text-2xl font-bold text-white">Welcome to AR Camera</h2>
-        <p className="max-w-md text-gray-400">
+        <h1 className="text-2xl font-bold text-white">Welcome to AR Camera</h1>
+        <p className="max-w-md text-gray-300">
           This app needs access to your camera to enable the AR experience. Your camera
           feed will only be used within this application.
         </p>
+        {wasDenied && (
+          <p
+            className="max-w-md text-sm text-red-300"
+            role="alert"
+          >
+            Camera access was blocked. Please enable camera permissions in your
+            browser settings, then try again.
+          </p>
+        )}
         <Button
           onClick={requestPermission}
-          className="mt-4 bg-white text-black hover:bg-white/90"
+          disabled={isRequesting}
+          className="mt-4 bg-white text-black hover:bg-white/90 disabled:opacity-70"
           size="lg"
+          aria-busy={isRequesting}
         >
-          Start AR Experience
+          {isRequesting ? (
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" aria-hidden="true" />
+              Requesting access…
+            </>
+          ) : wasDenied ? (
+            "Try again"
+          ) : (
+            "Start AR Experience"
+          )}
         </Button>
-      </div>
+      </main>
     );
   }
 
