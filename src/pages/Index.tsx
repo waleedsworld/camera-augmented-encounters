@@ -8,13 +8,15 @@ import { Button } from "@/components/ui/button";
 import { Camera as CameraIcon, Bug } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
+import { DEFAULT_MODEL } from "@/lib/models";
 
 const Index = () => {
   const [hasPermission, setHasPermission] = useState<boolean | null>(null);
   const [isFrontCamera, setIsFrontCamera] = useState(false);
-  const [modelScale, setModelScale] = useState(1);
+  const [modelScale, setModelScale] = useState(DEFAULT_MODEL.defaultScale);
   const [modelPosition, setModelPosition] = useState({ x: 0, y: 0, z: -3 });
-  const [modelUrl, setModelUrl] = useState("https://replicate.delivery/yhqm/5xOmxKPXDTpnIdxRRvs91WKWHTYNGmdBjuE7DbBEigZf0WCKA/output.glb");
+  const [modelUrl, setModelUrl] = useState(DEFAULT_MODEL.url);
+  const [selectedModelId, setSelectedModelId] = useState(DEFAULT_MODEL.id);
   const [showTrajectory, setShowTrajectory] = useState(false);
   const [placedModels, setPlacedModels] = useState<PlacedModelData[]>([]);
   const [debugInfo, setDebugInfo] = useState<string[]>([]);
@@ -67,6 +69,13 @@ const Index = () => {
     }
   };
 
+  const handleSelectModel = (model: { id: string; url: string; defaultScale: number }) => {
+    setSelectedModelId(model.id);
+    setModelUrl(model.url);
+    setModelScale(model.defaultScale);
+    addDebugInfo(`Selected model: ${model.id}`);
+  };
+
   const handlePlaceModel = (modelData: PlacedModelData) => {
     setPlacedModels(prev => [...prev, modelData]);
     addDebugInfo(`Placed model at ${modelData.latitude.toFixed(6)}, ${modelData.longitude.toFixed(6)}`);
@@ -116,14 +125,21 @@ const Index = () => {
         scale={modelScale}
         position={modelPosition}
       />
-      <div className="absolute bottom-8 left-0 right-0 flex justify-center">
+      <div
+        className="absolute left-0 right-0 flex justify-center"
+        style={{ bottom: "max(2rem, env(safe-area-inset-bottom))" }}
+      >
         <CameraControls
           isFrontCamera={isFrontCamera}
           onFlipCamera={() => setIsFrontCamera(!isFrontCamera)}
         />
       </div>
       
-      <ModelPlacement onPlaceModel={handlePlaceModel} />
+      <ModelPlacement
+        onPlaceModel={handlePlaceModel}
+        selectedModelId={selectedModelId}
+        onSelectModel={handleSelectModel}
+      />
       
       <div className="absolute top-4 left-4 flex gap-2">
         <Link to="/testing">

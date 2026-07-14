@@ -4,9 +4,12 @@ import { toast } from "sonner";
 import { ModelSelector } from "./ModelSelector";
 import { ModelControls } from "./ModelControls";
 import { Button } from "@/components/ui/button";
+import { MODELS, ModelOption } from "@/lib/models";
 
 interface ModelPlacementProps {
   onPlaceModel: (modelData: PlacedModelData) => void;
+  selectedModelId: string;
+  onSelectModel: (model: ModelOption) => void;
 }
 
 export interface PlacedModelData {
@@ -21,10 +24,7 @@ export interface PlacedModelData {
   };
 }
 
-// Set the model URL directly
-const MODEL_URL = "https://replicate.delivery/yhqm/5xOmxKPXDTpnIdxRRvs91WKWHTYNGmdBjuE7DbBEigZf0WCKA/output.glb";
-
-export const ModelPlacement: React.FC<ModelPlacementProps> = ({ onPlaceModel }) => {
+export const ModelPlacement: React.FC<ModelPlacementProps> = ({ onPlaceModel, selectedModelId, onSelectModel }) => {
   const [isPlacing, setIsPlacing] = useState(true); // Start in placing mode
   const [currentLocation, setCurrentLocation] = useState<{latitude: number, longitude: number} | null>(null);
   const [scale, setScale] = useState(1);
@@ -86,12 +86,14 @@ export const ModelPlacement: React.FC<ModelPlacementProps> = ({ onPlaceModel }) 
       return;
     }
 
+    const activeModel = MODELS.find((m) => m.id === selectedModelId) ?? MODELS[0];
+
     // Use the trajectory position for final placement
     const modelData: PlacedModelData = {
-      modelUrl: MODEL_URL,
+      modelUrl: activeModel.url,
       latitude: currentLocation.latitude,
       longitude: currentLocation.longitude,
-      scale: scale,
+      scale: activeModel.defaultScale,
       position: trajectory
     };
 
@@ -104,8 +106,12 @@ export const ModelPlacement: React.FC<ModelPlacementProps> = ({ onPlaceModel }) 
   };
 
   return (
-    <div className="fixed z-10">
-      <ModelSelector onPlaceModel={handlePlaceModel} />
+    <div className="pointer-events-none fixed inset-0 z-10 [&_*]:pointer-events-auto">
+      <ModelSelector
+        onPlaceModel={handlePlaceModel}
+        selectedModelId={selectedModelId}
+        onSelectModel={onSelectModel}
+      />
     </div>
   );
 };

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Camera } from "@/components/Camera";
 import { ModelPlacement, PlacedModelData } from "@/components/ModelPlacement";
+import { DEFAULT_MODEL } from "@/lib/models";
 
 // Basic AR.js viewer component that uses string literals to render HTML
 const ARJSViewer = ({ placedModels }: { placedModels: PlacedModelData[] }) => {
@@ -169,6 +170,7 @@ const Testing = () => {
   const [debugInfo, setDebugInfo] = useState<string[]>([]);
   const [isFrontCamera, setIsFrontCamera] = useState(false);
   const [placedModels, setPlacedModels] = useState<PlacedModelData[]>([]);
+  const [selectedModelId, setSelectedModelId] = useState(DEFAULT_MODEL.id);
   
   // Helper function to add debug information
   const addDebugInfo = (message: string) => {
@@ -346,7 +348,13 @@ const Testing = () => {
         {arEnabled && (
           <div className="w-full h-full">
             <ARJSViewer placedModels={placedModels} />
-            {arEnabled && <ModelPlacement onPlaceModel={handlePlaceModel} />}
+            {arEnabled && (
+              <ModelPlacement
+                onPlaceModel={handlePlaceModel}
+                selectedModelId={selectedModelId}
+                onSelectModel={(model) => setSelectedModelId(model.id)}
+              />
+            )}
           </div>
         )}
       </div>
