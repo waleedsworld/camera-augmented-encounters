@@ -1,9 +1,37 @@
-
-import React, { Suspense, useEffect, useRef, useState } from "react";
+import React, { Component, ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, useGLTF, PerspectiveCamera, Line } from "@react-three/drei";
 import { toast } from "sonner";
 import * as THREE from "three";
+
+// A model can fail to load for all sorts of reasons (bad URL, network hiccup,
+// a GLB the browser dislikes). A plain try/catch can't catch errors thrown from
+// inside a Suspense boundary, so we use a real error boundary and fall back to a
+// friendly spinning cube instead of leaving the user staring at an empty scene.
+interface ModelBoundaryProps {
+  children: ReactNode;
+  fallback: ReactNode;
+}
+
+class ModelErrorBoundary extends Component<ModelBoundaryProps, { hasError: boolean }> {
+  constructor(props: ModelBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error("Model failed to load, showing fallback:", error);
+    toast.error("Couldn't load that model — showing a placeholder instead.");
+  }
+
+  render() {
+    return this.state.hasError ? this.props.fallback : this.props.children;
+  }
+}
 
 interface ARSceneProps {
   modelUrl: string;
@@ -54,45 +82,37 @@ function TargetSphere({ position }: { position: { x: number; y: number; z: numbe
 }
 
 function Model({ url, scale, position }: { url: string; scale: number; position: { x: number; y: number; z: number } }) {
-  const [loaded, setLoaded] = useState(false);
   const modelRef = useRef<THREE.Group>(null);
-  
-  console.log("Loading 3D model:", url);
-  try {
-    const { scene } = useGLTF(url);
-    
-    useEffect(() => {
-      if (scene) {
-        console.log("Model loaded successfully:", scene);
-        setLoaded(true);
-        toast.success("3D model loaded successfully");
-      }
-    }, [scene]);
-    
-    useFrame(() => {
-      if (modelRef.current) {
-        // Add a gentle floating animation
-        modelRef.current.position.y = position.y + Math.sin(Date.now() * 0.001) * 0.1;
-        // Add a gentle rotation
-        modelRef.current.rotation.y += 0.005;
-      }
-    });
-    
-    return (
-      <primitive 
-        ref={modelRef}
-        object={scene} 
-        scale={scale} 
-        position={[position.x, position.y, position.z]}
-        castShadow
-        receiveShadow
-      />
-    );
-  } catch (error) {
-    console.error("Error loading model:", error);
-    toast.error("Failed to load 3D model");
-    return null;
-  }
+  const { scene } = useGLTF(url);
+
+  // Clone the scene so the same cached model can be reused/placed more than once
+  // without React Three Fiber complaining about a shared object.
+  const cloned = React.useMemo(() => scene.clone(true), [scene]);
+
+  useEffect(() => {
+    console.log("Model loaded successfully:", url);
+    toast.success("3D model loaded successfully");
+  }, [url]);
+
+  useFrame(() => {
+    if (modelRef.current) {
+      // Add a gentle floating animation
+      modelRef.current.position.y = position.y + Math.sin(Date.now() * 0.001) * 0.1;
+      // Add a gentle rotation
+      modelRef.current.rotation.y += 0.005;
+    }
+  });
+
+  return (
+    <primitive
+      ref={modelRef}
+      object={cloned}
+      scale={scale}
+      position={[position.x, position.y, position.z]}
+      castShadow
+      receiveShadow
+    />
+  );
 }
 
 function Box() {
@@ -212,7 +232,9 @@ export function ARScene({ modelUrl, scale, position }: ARSceneProps) {
           )}
           
           {modelUrl ? (
-            <Model url={modelUrl} scale={scale} position={position} />
+            <ModelErrorBoundary fallback={<Box />}>
+              <Model url={modelUrl} scale={scale} position={position} />
+            </ModelErrorBoundary>
           ) : (
             <Box />
           )}
