@@ -21,7 +21,7 @@
 
 ![AR Encounters demo — placing a 3D model into a live camera feed](assets/demo.gif)
 
-<sub><i>▲ Drop <code>assets/demo.gif</code> here — a short screen capture of the place-a-model flow. The still frames below work today.</i></sub>
+<sub><i>▲ A short screen capture of the place-a-model flow, recorded from the app.</i></sub>
 
 </div>
 
