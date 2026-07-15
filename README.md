@@ -33,7 +33,11 @@
 
 ## 🎬 Live demo
 
-**Live demo — deploying soon.** In the meantime, the two-command local setup below gets you running in under a minute.
+![A placed 3D model floating and spinning in the AR scene](assets/demo.gif)
+
+*A bundled Rubber Duck placed into the scene, floating and slowly rotating in real time — captured straight from the app running in a headless browser.*
+
+**Hosted demo — deploying soon.** In the meantime, the two-command local setup below gets you running in under a minute.
 
 ---
 
