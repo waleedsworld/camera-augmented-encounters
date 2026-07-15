@@ -185,7 +185,11 @@ export function ARScene({ modelUrl, scale, position }: ARSceneProps) {
           powerPreference: "default",
           depth: true,
           stencil: false,
-          preserveDrawingBuffer: false,
+          // Keep the rendered frame around after compositing so the photo
+          // capture feature (see lib/capture.ts) can read pixels back off the
+          // canvas. Without this the drawing buffer is cleared and snapshots of
+          // the 3D layer come out blank.
+          preserveDrawingBuffer: true,
         }}
         style={{ 
           background: 'transparent',

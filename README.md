@@ -53,6 +53,8 @@
 - **Bundled 3D models** — ships with a Rubber Duck, a Fox, a Battle Helmet, and a humble Cube, all stored locally so nothing depends on a link that might rot away. Pick one from the on-screen picker.
 - **Tilt-to-aim placement** — device-orientation events drive a trajectory indicator so you can steer where the model drops.
 - **Front / rear camera flip** — one tap to switch between selfie and world-facing cameras.
+- **One-tap photo capture** — the shutter button composites the live camera feed and the 3D overlay into a single PNG and saves it straight to your downloads, so you can share your scene exactly as it appeared on screen.
+- **Immersive fullscreen** — where the browser supports it, a toggle takes the AR view edge-to-edge and hides the browser chrome; it stays in sync even when you leave fullscreen with the Esc key.
 - **Graceful fallbacks** — if a model ever fails to load, an error boundary quietly swaps in a friendly spinning cube instead of leaving you with an empty scene.
 - **Location-aware** — captures your coordinates on placement (the scaffolding for sharing placements with nearby users lives in the `/testing` AR.js route).
 - **Built-in debug panel** — a collapsible readout of browser, WebGL, and permission info for when things get weird.
