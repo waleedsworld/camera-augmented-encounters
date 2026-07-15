@@ -1,8 +1,33 @@
+<div align="center">
+
 # AR Encounters 📸✨
 
-> Point your camera at the world, drop a 3D model into it, and walk around your creation — all from a browser tab. No app store, no headset, no fuss.
+### Point your camera at the world, drop a 3D model into it, and walk around your creation — all from a browser tab.
 
-**AR Encounters** is a lightweight, browser-based augmented-reality playground. It grabs your device camera, overlays a live WebGL scene on top of the feed, and lets you place bundled 3D models into the room. Tilt your phone to aim, tap **Place here**, and the model lands in your scene with a little floating-and-spinning flourish. It is built with React, Vite, and `@react-three/fiber`, so the whole thing runs client-side.
+*No app store. No headset. No fuss.*
+
+<br />
+
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![three.js](https://img.shields.io/badge/three.js-r150-000000?logo=three.js&logoColor=white)](https://threejs.org/)
+[![react-three-fiber](https://img.shields.io/badge/react--three--fiber-8-black?logo=react&logoColor=61DAFB)](https://docs.pmnd.rs/react-three-fiber)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![WebXR](https://img.shields.io/badge/WebXR-ready-FF3E00?logo=webgl&logoColor=white)](https://immersiveweb.dev/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](#-contributing)
+
+<br />
+
+![AR Encounters demo — placing a 3D model into a live camera feed](assets/demo.gif)
+
+<sub><i>▲ Drop <code>assets/demo.gif</code> here — a short screen capture of the place-a-model flow. The still frames below work today.</i></sub>
+
+</div>
+
+---
+
+**AR Encounters** is a lightweight, browser-based augmented-reality playground. It grabs your device camera, overlays a live WebGL scene on top of the feed, and lets you place bundled 3D models into the room. Tilt your phone to aim, tap **Place here**, and the model lands in your scene with a little floating-and-spinning flourish. It is built with React, Vite, and `@react-three/fiber`, so the whole thing runs client-side — every frame is rendered on your device, and nothing you point the camera at ever leaves it.
 
 ---
 
@@ -79,6 +104,19 @@ The result in `dist/` is a fully static bundle — drop it on any static host (N
 
 ---
 
+## 🕹️ Usage
+
+1. **Grant camera access.** On the welcome screen, hit **Start AR Experience** and approve the browser's camera prompt. Your live feed fills the screen.
+2. **Pick a model.** Open the on-screen **Place a Model** picker and choose the Duck, Fox, Battle Helmet, or Cube.
+3. **Aim.** Tilt your device — a trajectory indicator shows where the model will land.
+4. **Place it.** Tap **Place here**; the model drops into the scene and floats gently in place. Walk around it, get closer, change your angle.
+5. **Flip the camera** any time with the flip control to switch between the front and rear cameras.
+6. **Peek under the hood.** Expand the debug panel to see live browser, WebGL, and permission diagnostics — handy when a device misbehaves.
+
+> Want to experiment with marker/location-based AR? Visit the `/testing` route, which loads AR.js + A-Frame on demand for a more traditional world-anchored experience.
+
+---
+
 ## 🗂️ Project structure
 
 ```
@@ -88,7 +126,9 @@ src/
 │  ├─ ARScene.tsx          # the @react-three/fiber canvas + model + error boundary
 │  ├─ ModelPlacement.tsx   # orientation/geolocation tracking + placement logic
 │  ├─ ModelSelector.tsx    # the on-screen "Place a Model" picker
+│  ├─ ModelControls.tsx    # scale / adjust controls for the placed model
 │  ├─ CameraControls.tsx   # flip-camera controls
+│  ├─ PermissionRequest.tsx# camera-permission gate + guidance
 │  └─ ui/                  # shadcn-ui primitives
 ├─ lib/
 │  └─ models.ts            # the catalogue of bundled GLB models
@@ -101,13 +141,31 @@ public/
 └─ models/                 # bundled .glb assets
 ```
 
+### How it fits together
+
+```
+ Camera feed (getUserMedia)          Device sensors
+   │                                    │  orientation · geolocation
+   ▼                                    ▼
+ <Camera/>  ──background──►  <ARScene/> ◄──aim/place── <ModelPlacement/>
+                                 │
+                                 ▼
+                        @react-three/fiber
+                          three.js · WebGL
+                                 │
+                                 ▼
+                     transparent canvas over the feed
+```
+
 ---
 
 ## 🛠️ Tech stack
 
 - **[Vite](https://vitejs.dev/)** + **React 18** + **TypeScript**
 - **[@react-three/fiber](https://docs.pmnd.rs/react-three-fiber)** & **[drei](https://github.com/pmndrs/drei)** for the WebGL scene
+- **[@react-three/xr](https://github.com/pmndrs/xr)** for WebXR primitives
 - **[three.js](https://threejs.org/)** under the hood
+- **[AR.js](https://ar-js-org.github.io/AR.js-Docs/)** + **[A-Frame](https://aframe.io/)** on the experimental `/testing` route
 - **[Tailwind CSS](https://tailwindcss.com/)** + **[shadcn/ui](https://ui.shadcn.com/)** for the interface
 - **[lucide-react](https://lucide.dev/)** icons and **[sonner](https://sonner.emilkowal.ski/)** toasts
 
@@ -118,6 +176,13 @@ public/
 - **Camera won't start?** Make sure no other app is holding the camera, and that you granted permission (check the little camera icon in your browser's address bar).
 - **Black or empty scene?** Your GPU may have lost the WebGL context — a page refresh usually revives it.
 - **Model looks tiny or huge?** Each model ships with a sensible default scale; the `/testing` route and in-scene controls let you nudge it.
+- **Serving over the network?** Remember the camera needs HTTPS anywhere that isn't `localhost`.
+
+---
+
+## 🤝 Contributing
+
+Issues and pull requests are welcome. If you are adding a model, drop the `.glb` into `public/models/` and register it in `src/lib/models.ts` with a sensible `defaultScale`. Please run `npm run lint` and `npm run build` before opening a PR so the tree stays green.
 
 ---
 
